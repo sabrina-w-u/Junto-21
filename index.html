@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Junto 21 — Build. Create. Together.</title>
+  <meta name="description" content="Junto 21 is a monthly, application-only dinner series by 21st. Ten exceptional young creators. One table. Candid conversation about building and ideas." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- The dark universe: sits behind everything, revealed through the logo -->
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <button class="nav__mark" id="homeMark" aria-label="Back to start">
+      <img src="assets/mark.png" alt="" />
+    </button>
+    <nav class="nav__links">
+      <a href="#dinners">Dinners</a>
+      <a href="#about">About</a>
+      <a href="#join">Join Us</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Pinned scroll-through: paper world with the logo cut out of it -->
+    <section class="zoom" id="zoom">
+
+      <!-- Copy that lives on the other side, revealed as you pass through -->
+      <div class="through" id="through">
+        <p class="through__line">You&rsquo;re in.</p>
+        <p class="through__sub">This is where the real conversations happen.</p>
+      </div>
+
+      <!-- Everything that dives: images in the void + the paper punch-out.
+           The warp + chromatic-aberration filter is applied to this wrapper. -->
+      <div class="dive-stage" id="diveStage">
+
+        <!-- Dinner polaroids floating in the void, revealed through the
+             holes and flown toward as you scroll. -->
+        <div class="void-field" id="voidImages" aria-hidden="true">
+          <div class="void-tile" style="left:40%;top:29%;width:19vw">
+            <img src="assets/void/image1.png" alt="" />
+          </div>
+          <div class="void-tile" style="left:60%;top:53%;width:15vw">
+            <img src="assets/void/image%202.png" alt="" />
+          </div>
+          <div class="void-tile" style="left:30%;top:61%;width:22vw">
+            <img src="assets/void/image3.png" alt="" />
+          </div>
+          <div class="void-tile" style="left:64%;top:23%;width:11vw">
+            <img src="assets/void/image4.png" alt="" />
+          </div>
+          <div class="void-tile" style="left:47%;top:71%;width:13vw">
+            <img src="assets/void/image%202.png" alt="" />
+          </div>
+          <div class="void-tile" style="left:35%;top:41%;width:10vw">
+            <img src="assets/void/image4.png" alt="" />
+          </div>
+        </div>
+
+        <!-- The paper layer. The wordmark is a hole punched through it. -->
+        <div class="overlay" id="overlay">
+          <img class="overlay__glow" id="overlayGlow" src="assets/logo.png" alt="" aria-hidden="true" />
+        </div>
+      </div>
+
+      <div class="hero-copy" id="heroCopy">
+        <h1 class="visually-hidden">Junto 21</h1>
+        <p class="hero-copy__tagline">Build. Create. Together.</p>
+        <p class="hero-copy__hint">Scroll Up!</p>
+      </div>
+    </section>
+
+    <!-- ————— The other side ————— -->
+
+    <!-- The dinner photos, in their own section that locks as you reach it -->
+    <section class="gallery" id="gallery">
+      <p class="gallery__label">Moments from the table</p>
+      <figure class="polaroid" data-rot="-6" style="left:15%;top:24%;width:25vw">
+        <img src="assets/void/image1.png" alt="Junto 21 guests gathered around the dinner table in New York" />
+      </figure>
+      <figure class="polaroid" data-rot="5" style="left:46%;top:18%;width:26vw">
+        <img src="assets/void/image3.png" alt="Junto 21 guests together after dinner" />
+      </figure>
+      <figure class="polaroid" data-rot="-3" style="left:32%;top:54%;width:20vw">
+        <img src="assets/void/image%202.png" alt="The table set for a Junto 21 dinner" />
+      </figure>
+      <figure class="polaroid" data-rot="7" style="left:67%;top:50%;width:12vw">
+        <img src="assets/void/image4.png" alt="Conversation over dinner at Junto 21" />
+      </figure>
+    </section>
+
+    <section class="section" id="about">
+      <p class="section__label">Who We Are</p>
+      <h2 class="section__title">A table for the ones building what&rsquo;s next.</h2>
+      <div class="section__body">
+        <p>Junto 21 is a monthly, application-only dinner series by 21st. Each month we bring ten exceptional young founders, artists, and creators around one table for a candid, off-the-record conversation about building &mdash; the work, the doubt, and the ideas that keep you up at night.</p>
+        <p class="section__aside">Named for Benjamin Franklin&rsquo;s Junto &mdash; a small society of builders who met to sharpen one another.</p>
+      </div>
+    </section>
+
+    <section class="section" id="dinners">
+      <p class="section__label">The Dinners</p>
+      <ul class="rows">
+        <li class="row">
+          <span class="row__big">Ten seats.</span>
+          <span class="row__small">Every guest is chosen. No plus-ones, no spectators.</span>
+        </li>
+        <li class="row">
+          <span class="row__big">One table.</span>
+          <span class="row__small">Intimate by design. Everyone talks, everyone listens.</span>
+        </li>
+        <li class="row">
+          <span class="row__big">Once a month.</span>
+          <span class="row__small">A single evening. Candid, off the record, unhurried.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section section--join" id="join">
+      <p class="section__label">Join Us</p>
+      <h2 class="section__title">Seats aren&rsquo;t sold. They&rsquo;re earned.</h2>
+      <p class="section__body">Applications are open. Tell us what you&rsquo;re building.</p>
+      <!-- Replace href with your application form URL (Typeform, Google Form, etc.) -->
+      <a class="button" href="#" id="applyBtn">Apply for a Seat</a>
+    </section>
+
+    <footer class="footer">
+      <img class="footer__mark" src="assets/mark.png" alt="" />
+      <p>Junto 21 &mdash; a 21st community. &copy; 2026</p>
+    </footer>
+  </main>
+
+  <!-- Warp + chromatic aberration for the dive. Primitive attributes are
+       animated by scroll in main.js. Hidden; referenced via filter: url(). -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="dive-warp" x="-25%" y="-25%" width="150%" height="150%"
+              color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.009 0.013"
+                      numOctaves="1" seed="7" result="noise" />
+        <feDisplacementMap id="diveDisp" in="SourceGraphic" in2="noise"
+                           scale="0" xChannelSelector="R" yChannelSelector="G"
+                           result="warp" />
+        <!-- split channels and pull red/blue apart for RGB fringing -->
+        <feOffset id="diveR" in="warp" dx="0" dy="0" result="rShift" />
+        <feOffset id="diveB" in="warp" dx="0" dy="0" result="bShift" />
+        <feComponentTransfer in="rShift" result="rOnly">
+          <feFuncG type="linear" slope="0" /><feFuncB type="linear" slope="0" />
+        </feComponentTransfer>
+        <feComponentTransfer in="warp" result="gOnly">
+          <feFuncR type="linear" slope="0" /><feFuncB type="linear" slope="0" />
+        </feComponentTransfer>
+        <feComponentTransfer in="bShift" result="bOnly">
+          <feFuncR type="linear" slope="0" /><feFuncG type="linear" slope="0" />
+        </feComponentTransfer>
+        <feBlend in="rOnly" in2="gOnly" mode="screen" result="rg" />
+        <feBlend in="rg" in2="bOnly" mode="screen" />
+      </filter>
+    </defs>
+  </svg>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

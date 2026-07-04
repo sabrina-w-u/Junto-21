@@ -1,0 +1,414 @@
+/* ————— Junto 21 ————— */
+
+@font-face {
+  font-family: "Linotype Univers";
+  src: local("LinotypeUnivers BasicRegular"),
+       local("LinotypeUnivers-BasicRegular"),
+       url("../assets/fonts/LinotypeUnivers-BasicRegular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #ffffff;
+  --ink: #0d0d0d;
+  --void: #050505;
+  --cream: #efede6;
+  --cream-dim: rgba(239, 237, 230, 0.55);
+  --font: "Linotype Univers", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* No CSS smooth-scroll: Lenis owns smoothing and the browser's own
+   smooth-scroll fights it (scroll ends up stuck). Reduced-motion users,
+   who don't get Lenis, fall back to auto (instant) jumps — see below. */
+
+body {
+  font-family: var(--font);
+  background: var(--void);
+  color: var(--cream);
+  overflow-x: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ————— Starfield (fixed, behind everything) ————— */
+
+#stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0; /* fades in as you dive through the logo */
+}
+
+/* ————— Nav ————— */
+
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 40px;
+  /* difference blending self-inverts the nav against paper or void,
+     so it stays readable at every point of the dive */
+  mix-blend-mode: difference;
+}
+
+.nav__mark {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  line-height: 0;
+}
+
+.nav__mark img {
+  width: 44px;
+  height: auto;
+  filter: invert(1);
+  transition: transform 0.3s ease;
+}
+
+.nav__mark:hover img { transform: rotate(22deg); }
+
+.nav__links {
+  display: flex;
+  gap: 34px;
+}
+
+.nav__links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  transition: opacity 0.2s ease;
+}
+
+.nav__links a:hover { opacity: 0.55; }
+
+/* Dark side: flip nav to cream */
+
+/* ————— Pinned zoom stage ————— */
+
+.zoom {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Everything that dives shares one wrapper so the warp + chromatic
+   aberration filter applies to the paper punch-out and the void images
+   together. The filter is only mounted mid-dive (via .is-warping) so the
+   static sections never pay for it. */
+.dive-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  isolation: isolate;
+}
+
+.dive-stage.is-warping {
+  filter: url(#dive-warp);
+}
+
+/* Images floating in the void, seen through the holes and flown toward. */
+.void-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* visible from load: the photos already sit behind the paper and show
+     through the JUNTO 21 holes before any scrolling happens */
+  opacity: 1;
+  will-change: transform, opacity;
+}
+
+/* Each tile is sized by its inline width; height follows the photo's own
+   aspect ratio so the polaroid borders and captions stay intact. */
+.void-tile {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.7);
+}
+
+.void-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ————— Gallery: the dinner polaroids, in their own pinned section ————— */
+
+.gallery {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.gallery__label {
+  position: absolute;
+  top: 11vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+.polaroid {
+  position: absolute;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+  will-change: transform, opacity;
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .polaroid:nth-child(2) { left: 6% !important;  top: 18% !important; width: 66vw !important; }
+  .polaroid:nth-child(3) { left: 34% !important; top: 32% !important; width: 60vw !important; }
+  .polaroid:nth-child(4) { left: 10% !important; top: 58% !important; width: 54vw !important; }
+  .polaroid:nth-child(5) { left: 60% !important; top: 64% !important; width: 32vw !important; }
+}
+
+/* The paper world. The wordmark is subtracted from it via mask compositing,
+   so the letters are literal holes showing the void behind. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-color: var(--paper);
+  will-change: transform, opacity;
+
+  /* The cutout mask (paper with letter-shaped holes) is generated on a
+     canvas in main.js and applied here as a single alpha mask image. */
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+/* Soft halo around the letterforms, like ink bleeding into paper.
+   Lives inside the overlay so the mask cuts its center out cleanly. */
+.overlay__glow {
+  position: absolute;
+  filter: blur(10px);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+/* ————— Hero copy (paper side) ————— */
+
+.hero-copy {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 7vh;
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--ink);
+}
+
+.hero-copy__tagline {
+  font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(20px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero-copy__hint {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* ————— Through: copy on the other side ————— */
+
+.through {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  padding: 0 24px;
+}
+
+.through__line {
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.through__sub {
+  margin-top: 18px;
+  font-size: clamp(15px, 1.4vw, 19px);
+  font-weight: 400;
+  color: var(--cream-dim);
+  letter-spacing: 0.03em;
+}
+
+/* ————— Dark sections ————— */
+
+.section {
+  position: relative;
+  z-index: 5;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 22vh 40px;
+}
+
+.section__label {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 34px;
+}
+
+.section__label::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  background: var(--cream-dim);
+  margin-right: 14px;
+  vertical-align: middle;
+}
+
+.section__title {
+  font-size: clamp(30px, 4.2vw, 54px);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  line-height: 1.12;
+  margin-bottom: 30px;
+}
+
+.section__body {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.65;
+  font-weight: 400;
+  color: rgba(239, 237, 230, 0.82);
+  max-width: 620px;
+}
+
+.section__body p + p { margin-top: 22px; }
+
+.section__aside {
+  font-size: 0.86em;
+  color: var(--cream-dim);
+}
+
+/* Dinners rows */
+
+.rows { list-style: none; }
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 38px 0;
+  border-top: 1px solid rgba(239, 237, 230, 0.14);
+}
+
+.row:last-child { border-bottom: 1px solid rgba(239, 237, 230, 0.14); }
+
+.row__big {
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.row__small {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--cream-dim);
+  text-align: right;
+  max-width: 320px;
+}
+
+/* Join */
+
+.section--join { text-align: left; }
+
+.button {
+  display: inline-block;
+  margin-top: 40px;
+  padding: 18px 42px;
+  border: 1px solid var(--cream);
+  border-radius: 999px;
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.button:hover {
+  background: var(--cream);
+  color: var(--void);
+}
+
+/* ————— Footer ————— */
+
+.footer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 60px 40px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--cream-dim);
+}
+
+.footer__mark {
+  width: 26px;
+  height: auto;
+  filter: invert(1) brightness(0.75);
+}
+
+/* ————— Mobile ————— */
+
+@media (max-width: 640px) {
+  .nav { padding: 20px 20px; }
+  .nav__mark img { width: 36px; }
+  .nav__links { gap: 20px; }
+  .nav__links a { font-size: 13px; }
+  .section { padding: 18vh 24px; }
+  .row { flex-direction: column; gap: 10px; }
+  .row__small { text-align: left; }
+  .footer { padding: 40px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
