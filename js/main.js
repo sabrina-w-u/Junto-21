@@ -55,7 +55,8 @@ function layout() {
   glow.style.width = `${logoW}px`;
   glow.style.height = `${logoH}px`;
 
-  // Overlay and void images both dive toward the heart of the "2"
+  // Overlay and void images both dive toward the heart of the "2", so the
+  // photos track the letters and stay behind the paper as they draw near.
   const origin = `${x + logoW * DIVE_X}px ${y + logoH * DIVE_Y}px`;
   gsap.set(overlay, { transformOrigin: origin });
   gsap.set(voidImages, { transformOrigin: origin });
@@ -194,6 +195,11 @@ function initGallery() {
       scrub: 0.8,
       pin: true,
       anticipatePin: 1,
+      // Lower on the page than the dive: it must refresh AFTER the dive so the
+      // dive's pin-spacer is already in place when the gallery measures its
+      // start. Without this the gallery pins mid-dive and its photos reveal
+      // on top of the still-diving logo. Higher priority = refreshes first.
+      refreshPriority: 0,
     },
   });
 
@@ -224,10 +230,13 @@ function initDive() {
     scrollTrigger: {
       trigger: "#zoom",
       start: "top top",
-      end: "+=300%", // long and deliberate
+      end: "+=520%", // long and deliberate — more scroll per stage, cinematic
       scrub: 0.9,
       pin: true,
       anticipatePin: 1,
+      // Higher on the page than the gallery, so it must refresh first — its
+      // pin-spacer has to exist before the gallery below measures its start.
+      refreshPriority: 1,
       snap: {
         snapTo: [0, 1],        // settle on the hero, or fully through — not mid-dive
         duration: { min: 0.2, max: 0.6 },
@@ -242,36 +251,44 @@ function initDive() {
     },
   });
 
+  // Stages are spaced out along the timeline so each gets room to breathe:
+  // the logo settles, then the images draw near, then — after a beat of open
+  // void — the arrival copy resolves.
   tl
     // paper-side copy slips away first
     .to("#heroCopy", { opacity: 0, y: 40, duration: 0.12, ease: "none" }, 0)
     // ink glow dissolves so it doesn't haze the dive
-    .to(glow, { opacity: 0, duration: 0.25, ease: "none" }, 0.08)
-    // images already sit behind the paper at load; ease toward them, then
-    // let them dissolve as we punch through into the arrival
-    .to(voidImages, { scale: 3.6, duration: 1, ease: "power2.in" }, 0)
-    .to(voidImages, { opacity: 0, duration: 0.18, ease: "none" }, 0.8)
+    .to(glow, { opacity: 0, duration: 0.25, ease: "none" }, 0.1)
+    // the void photos draw near behind the paper (seen through the holes),
+    // then dissolve EARLY — the paper scales 42x while the photos scale far
+    // less, so the letter-holes quickly outgrow each photo and would expose
+    // the whole rectangle. Fading them out by ~0.30 (while the holes are still
+    // smaller than the photos) keeps them clipped to the letters the entire
+    // time they're visible, so they never float above the cutout.
+    .to(voidImages, { scale: 4, duration: 0.4, ease: "power2.in" }, 0)
+    .to(voidImages, { opacity: 0, duration: 0.26, ease: "power2.out" }, 0.03)
     // the dive: accelerate into the black of the wordmark
-    .to(overlay, { scale: 42, duration: 1, ease: "power2.in" }, 0)
-    // warp swells then relaxes as we punch through
+    .to(overlay, { scale: 42, duration: 1.1, ease: "power2.in" }, 0)
+    // warp swells then relaxes as we punch through (subtle — just enough
+    // to feel the pull of the lens, not a hard distortion)
     .fromTo(diveDisp, { attr: { scale: 0 } },
-      { attr: { scale: 40 }, duration: 0.6, ease: "power1.in" }, 0.06)
-    .to(diveDisp, { attr: { scale: 8 }, duration: 0.34, ease: "none" }, 0.7)
-    // chromatic aberration pulls the channels hard apart mid-dive
+      { attr: { scale: 20 }, duration: 0.7, ease: "power1.in" }, 0.08)
+    .to(diveDisp, { attr: { scale: 5 }, duration: 0.38, ease: "none" }, 0.8)
+    // chromatic aberration eases the channels gently apart mid-dive
     .fromTo(diveR, { attr: { dx: 0, dy: 0 } },
-      { attr: { dx: 9, dy: 2 }, duration: 0.7, ease: "power1.in" }, 0.06)
+      { attr: { dx: 4.5, dy: 1 }, duration: 0.8, ease: "power1.in" }, 0.08)
     .fromTo(diveB, { attr: { dx: 0, dy: 0 } },
-      { attr: { dx: -9, dy: -2 }, duration: 0.7, ease: "power1.in" }, 0.06)
+      { attr: { dx: -4.5, dy: -1 }, duration: 0.8, ease: "power1.in" }, 0.08)
     // stars emerge as the void opens up
-    .to("#stars", { opacity: 1, duration: 0.5, ease: "none" }, 0.3)
+    .to("#stars", { opacity: 1, duration: 0.6, ease: "none" }, 0.4)
     // dissolve the last slivers of paper at the edges
-    .to(overlay, { opacity: 0, duration: 0.14, ease: "none" }, 0.84)
-    // arrival copy
+    .to(overlay, { opacity: 0, duration: 0.16, ease: "none" }, 1.0)
+    // arrival copy — resolves after a clear beat of open void
     .fromTo(
       "#through",
       { opacity: 0, scale: 0.92 },
-      { opacity: 1, scale: 1, duration: 0.25, ease: "power1.out" },
-      0.78
+      { opacity: 1, scale: 1, duration: 0.3, ease: "power1.out" },
+      1.12
     );
 
   ScrollTrigger.refresh();

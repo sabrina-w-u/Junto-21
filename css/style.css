@@ -131,8 +131,9 @@ body {
   inset: 0;
   z-index: 1;
   /* visible from load: the photos already sit behind the paper and show
-     through the JUNTO 21 holes before any scrolling happens */
-  opacity: 1;
+     through the JUNTO 21 holes before any scrolling happens. Kept dim so
+     they read as depth behind the wordmark without fighting its legibility. */
+  opacity: 0.6;
   will-change: transform, opacity;
 }
 
@@ -190,12 +191,24 @@ body {
   .polaroid:nth-child(5) { left: 60% !important; top: 64% !important; width: 32vw !important; }
 }
 
+/* Inner vignette: the paper casts a soft shadow into the letter holes so the
+   cut edges read as hollow depth rather than flat cutouts. It lives on this
+   wrapper — not on .overlay — because CSS filters run *before* mask on the
+   same element, so a drop-shadow there wouldn't see the holes. Applied to the
+   already-masked child, it rims each letter from the inside. */
+.overlay-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.55))
+          drop-shadow(0 0 9px rgba(0, 0, 0, 0.3));
+}
+
 /* The paper world. The wordmark is subtracted from it via mask compositing,
    so the letters are literal holes showing the void behind. */
 .overlay {
   position: absolute;
   inset: 0;
-  z-index: 2;
   background-color: var(--paper);
   will-change: transform, opacity;
 

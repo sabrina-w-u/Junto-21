@@ -64,9 +64,13 @@
           </div>
         </div>
 
-        <!-- The paper layer. The wordmark is a hole punched through it. -->
-        <div class="overlay" id="overlay">
-          <img class="overlay__glow" id="overlayGlow" src="assets/logo.png" alt="" aria-hidden="true" />
+        <!-- The paper layer. The wordmark is a hole punched through it.
+             Wrapped so the inner-edge vignette (drop-shadow) acts on the
+             already-masked paper — see .overlay-wrap in style.css. -->
+        <div class="overlay-wrap" id="overlayWrap">
+          <div class="overlay" id="overlay">
+            <img class="overlay__glow" id="overlayGlow" src="assets/logo.png" alt="" aria-hidden="true" />
+          </div>
         </div>
       </div>
 
