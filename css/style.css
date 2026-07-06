@@ -1,12 +1,18 @@
 /* ————— Junto 21 ————— */
 
 @font-face {
-  font-family: "Linotype Univers";
-  src: local("LinotypeUnivers BasicRegular"),
-       local("LinotypeUnivers-BasicRegular"),
-       url("../assets/fonts/LinotypeUnivers-BasicRegular.otf") format("opentype");
+  font-family: "Instrument Serif";
+  src: url("../Instrument_Serif/InstrumentSerif-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../Instrument_Serif/InstrumentSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -16,7 +22,9 @@
   --void: #050505;
   --cream: #efede6;
   --cream-dim: rgba(239, 237, 230, 0.55);
-  --font: "Linotype Univers", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Instrument Serif is a single-weight display serif — hierarchy comes from
+     size and italics, not bold, so nothing here should ask for a heavy weight. */
+  --font: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -30,6 +38,10 @@ body {
   background: var(--void);
   color: var(--cream);
   overflow-x: hidden;
+  /* Single-weight serif: never let the browser fake a bold or italic. */
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .visually-hidden {
@@ -248,16 +260,20 @@ body {
 }
 
 .hero-copy__tagline {
-  font-family: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: clamp(20px, 2.6vw, 34px);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  max-width: 22ch;
+  margin: 0 auto;
+  font-size: clamp(22px, 2.8vw, 36px);
+  font-style: italic;
+  line-height: 1.25;
+  letter-spacing: 0.005em;
 }
 
 .hero-copy__hint {
-  margin-top: 14px;
+  margin-top: 18px;
   font-size: 15px;
-  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
 }
 
 /* ————— Through: copy on the other side ————— */
@@ -276,17 +292,16 @@ body {
 }
 
 .through__line {
-  font-size: clamp(34px, 5vw, 64px);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: clamp(40px, 6vw, 76px);
+  letter-spacing: 0.005em;
 }
 
 .through__sub {
-  margin-top: 18px;
-  font-size: clamp(15px, 1.4vw, 19px);
-  font-weight: 400;
+  margin-top: 16px;
+  font-size: clamp(16px, 1.5vw, 21px);
+  font-style: italic;
   color: var(--cream-dim);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
 }
 
 /* ————— Dark sections ————— */
@@ -300,18 +315,17 @@ body {
 }
 
 .section__label {
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-style: italic;
+  letter-spacing: 0.01em;
   color: var(--cream-dim);
-  margin-bottom: 34px;
+  margin-bottom: 26px;
 }
 
 .section__label::before {
   content: "";
   display: inline-block;
-  width: 34px;
+  width: 28px;
   height: 1px;
   background: var(--cream-dim);
   margin-right: 14px;
@@ -319,25 +333,27 @@ body {
 }
 
 .section__title {
-  font-size: clamp(30px, 4.2vw, 54px);
-  font-weight: 700;
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 400; /* h2 defaults to bold; Instrument Serif has only 400 */
   letter-spacing: 0.005em;
-  line-height: 1.12;
-  margin-bottom: 30px;
+  line-height: 1.08;
+  margin-bottom: 32px;
+  max-width: 16ch;
 }
 
 .section__body {
-  font-size: clamp(16px, 1.5vw, 19px);
-  line-height: 1.65;
-  font-weight: 400;
-  color: rgba(239, 237, 230, 0.82);
-  max-width: 620px;
+  font-size: clamp(17px, 1.55vw, 21px);
+  line-height: 1.6;
+  color: rgba(239, 237, 230, 0.85);
+  max-width: 60ch;
 }
 
 .section__body p + p { margin-top: 22px; }
 
 .section__aside {
-  font-size: 0.86em;
+  margin-top: 26px;
+  font-size: 0.9em;
+  font-style: italic;
   color: var(--cream-dim);
 }
 
@@ -357,15 +373,14 @@ body {
 .row:last-child { border-bottom: 1px solid rgba(239, 237, 230, 0.14); }
 
 .row__big {
-  font-size: clamp(28px, 3.6vw, 48px);
-  font-weight: 700;
+  font-size: clamp(30px, 4vw, 52px);
   white-space: nowrap;
 }
 
 .row__small {
-  font-size: 15px;
+  font-size: clamp(15px, 1.3vw, 17px);
   line-height: 1.5;
-  font-weight: 400;
+  font-style: italic;
   color: var(--cream-dim);
   text-align: right;
   max-width: 320px;
@@ -378,15 +393,14 @@ body {
 .button {
   display: inline-block;
   margin-top: 40px;
-  padding: 18px 42px;
+  padding: 15px 40px;
   border: 1px solid var(--cream);
   border-radius: 999px;
   color: var(--cream);
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-style: italic;
+  letter-spacing: 0.01em;
   transition: background 0.35s ease, color 0.35s ease;
 }
 

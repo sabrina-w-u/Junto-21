@@ -63,7 +63,7 @@ The signature interaction is a scroll-driven "dive through the logo", modeled on
 - `assets/mark.png` — hand-drawn asterisk mark; shown inverted via CSS `filter`. Top-left home button (scrolls to top).
 - `assets/void/image1.png`, `image 2.png` (note the space → URL-encode as `image%202.png` in `src`), `image3.png`, `image4.png` — the dinner polaroids (they already have white polaroid borders + handwritten captions baked in). Used both behind the wordmark and in the gallery fly-through. ~1 MB each; not yet compressed.
 - `assets/void/image5.png` — a **placeholder** (generated, not a real photo) filling the 5th fly-through slot. Overwrite this file with a real dinner photo (~939×791, polaroid-style) to replace it; no code change needed.
-- `assets/fonts/LinotypeUnivers-BasicRegular.otf` — body typeface (user-supplied); Archivo 700 from Google Fonts for the hero tagline.
+- `Instrument_Serif/InstrumentSerif-Regular.ttf` + `-Italic.ttf` — the single typeface for the whole site (`--font`). It ships only a 400 weight, so **type hierarchy is built from size and italics, never bold** — `font-synthesis: none` on `body` stops the browser faking a heavier weight. (`assets/fonts/LinotypeUnivers-BasicRegular.otf` is the old body face, now unused.)
 - Root-level PNGs (`junto 21 Website Draft.png`, `reference_scroll_showcase_*.png`) are design references, not site assets.
 
 ## Content placeholders
