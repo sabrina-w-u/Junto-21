@@ -151,7 +151,7 @@ body {
   height: auto;
 }
 
-/* ————— Gallery: the dinner polaroids, in their own pinned section ————— */
+/* ————— Gallery: a 3D fly-through past the dinner photos ————— */
 
 .gallery {
   position: relative;
@@ -160,35 +160,41 @@ body {
   overflow: hidden;
 }
 
-.gallery__label {
+/* The camera lens: perspective here is what turns each photo's translateZ
+   into real depth, and makes off-centre photos slide toward the edges and
+   swell as they approach — the "flying past" feel. */
+.fly-viewport {
   position: absolute;
-  top: 11vh;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  font-size: 12px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--cream-dim);
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
 }
 
-.polaroid {
+/* The world that holds the photos in 3D. main.js dollies its translateZ
+   forward on scroll, sweeping the whole scene toward the camera. */
+.fly-world {
   position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Each photo sits at 50%/50% and is pushed to its own (x, y, z) by GSAP,
+   so the perspective above projects it at the right depth. */
+.fly {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
-.polaroid img {
+.fly img {
   display: block;
   width: 100%;
   height: auto;
-}
-
-@media (max-width: 640px) {
-  .polaroid:nth-child(2) { left: 6% !important;  top: 18% !important; width: 66vw !important; }
-  .polaroid:nth-child(3) { left: 34% !important; top: 32% !important; width: 60vw !important; }
-  .polaroid:nth-child(4) { left: 10% !important; top: 58% !important; width: 54vw !important; }
-  .polaroid:nth-child(5) { left: 60% !important; top: 64% !important; width: 32vw !important; }
 }
 
 /* Inner vignette: the paper casts a soft shadow into the letter holes so the

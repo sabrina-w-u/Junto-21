@@ -83,21 +83,31 @@
 
     <!-- ————— The other side ————— -->
 
-    <!-- The dinner photos, in their own section that locks as you reach it -->
+    <!-- The dinner photos, scattered through 3D space. As you scroll, the
+         camera dives forward past them one by one, then the scene clears
+         into About. Depth (data-z), lane (data-x/y) and tilt (data-rot) are
+         read by initFlythrough() in main.js; perspective lives on .fly-viewport. -->
     <section class="gallery" id="gallery">
-      <p class="gallery__label">Moments from the table</p>
-      <figure class="polaroid" data-rot="-6" style="left:15%;top:24%;width:25vw">
-        <img src="assets/void/image1.png" alt="Junto 21 guests gathered around the dinner table in New York" />
-      </figure>
-      <figure class="polaroid" data-rot="5" style="left:46%;top:18%;width:26vw">
-        <img src="assets/void/image3.png" alt="Junto 21 guests together after dinner" />
-      </figure>
-      <figure class="polaroid" data-rot="-3" style="left:32%;top:54%;width:20vw">
-        <img src="assets/void/image%202.png" alt="The table set for a Junto 21 dinner" />
-      </figure>
-      <figure class="polaroid" data-rot="7" style="left:67%;top:50%;width:12vw">
-        <img src="assets/void/image4.png" alt="Conversation over dinner at Junto 21" />
-      </figure>
+      <div class="fly-viewport">
+        <div class="fly-world" id="flyWorld">
+          <figure class="fly" data-x="-300" data-y="-150" data-z="-700"  data-rot="-6" style="width:24vw">
+            <img src="assets/void/image1.png" alt="Junto 21 guests gathered around the dinner table in New York" />
+          </figure>
+          <figure class="fly" data-x="330"  data-y="-40"  data-z="-1500" data-rot="5"  style="width:26vw">
+            <img src="assets/void/image3.png" alt="Junto 21 guests together after dinner" />
+          </figure>
+          <figure class="fly" data-x="-260" data-y="190"  data-z="-2300" data-rot="-4" style="width:22vw">
+            <img src="assets/void/image%202.png" alt="The table set for a Junto 21 dinner" />
+          </figure>
+          <figure class="fly" data-x="270"  data-y="210"  data-z="-3100" data-rot="7"  style="width:20vw">
+            <img src="assets/void/image4.png" alt="Conversation over dinner at Junto 21" />
+          </figure>
+          <!-- 5th slot: drop your photo at assets/void/image5.png to replace this placeholder. -->
+          <figure class="fly" data-x="60"   data-y="-230" data-z="-3900" data-rot="-3" style="width:23vw">
+            <img src="assets/void/image5.png" alt="A moment from a Junto 21 dinner" />
+          </figure>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="about">

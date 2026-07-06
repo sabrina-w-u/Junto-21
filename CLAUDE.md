@@ -44,10 +44,12 @@ The signature interaction is a scroll-driven "dive through the logo", modeled on
 - Warp/aberration are animated by tweening **SVG filter primitive attributes** (`#diveDisp` scale, `#diveR`/`#diveB` dx/dy) via GSAP's attr plugin on the scrubbed timeline. Increase these for more effect; they swell mid-dive and relax at punch-through.
 - All geometry (mask, glow image, both transform-origins) comes from the single `layout()` function, re-run on resize and ScrollTrigger `refreshInit`. Origins must be set through `gsap.set` (not plain style) or GSAP's transform cache overrides them.
 
-### The gallery (`#gallery`, pinned)
+### The gallery fly-through (`#gallery`, pinned)
 
-- The dinner polaroids get their own pinned section that locks as you reach it, then releases — same pin pattern as the dive. Photos rise/settle in on a staggered `.from` reveal, then the pin holds.
-- Polaroid rotations are set via **`gsap.set(rotation)` from each figure's `data-rot`**, not CSS `transform: rotate()`, so the reveal tween shares one transform instead of fighting a CSS rotate. Positions/sizes are inline styles; mobile overrides are `.polaroid:nth-child(n)` in the media query.
+- A pinned, scroll-scrubbed **3D dolly past the dinner photos** (`initFlythrough` in main.js) — same pin pattern as the dive. The `.fly` photos live in a `preserve-3d` world (`#flyWorld`) at different `translateZ` depths (`data-z`); scroll dollies the world's `translateZ` forward (`FLY_DOLLY`) so the camera sweeps past them one by one.
+- Perspective lives on `.fly-viewport` (`PERSPECTIVE`, must match the CSS). Because each photo is off-centre (`data-x`/`data-y` lanes), perspective makes it slide toward a screen edge and swell as it nears — the "flying past" feel. Each photo's opacity is driven per-frame by `flyOpacity(screenZ)` (`screenZ = worldZ + its own z`): it fades in from the distance and fades out **before** reaching the lens (`FADE_OUT_GONE` < `PERSPECTIVE`), avoiding the perspective singularity, then the scene clears into About.
+- Base transforms (lane, depth, `data-rot` tilt) are set through **`gsap.set`** in `place()` — never CSS `transform` — so GSAP's transform cache owns them. Lane offsets scale by `min(1, vw/1440)` so framing holds on mobile; `place()` re-runs on resize and `refreshInit`.
+- `refreshPriority: 0` here vs `1` on the dive: the dive is higher on the page and **must** refresh first so its pin-spacer exists before this section measures its start — otherwise this pins mid-dive.
 
 ### Other
 
@@ -59,7 +61,8 @@ The signature interaction is a scroll-driven "dive through the logo", modeled on
 
 - `assets/logo.png` — black-on-transparent wordmark, 2132×903 (`LOGO_RATIO` in main.js depends on these dimensions). Extracted from `JUNTO 21.svg`, which is not real vector art — just an SVG wrapper around this same base64 PNG.
 - `assets/mark.png` — hand-drawn asterisk mark; shown inverted via CSS `filter`. Top-left home button (scrolls to top).
-- `assets/void/image1.png`, `image 2.png` (note the space → URL-encode as `image%202.png` in `src`), `image3.png`, `image4.png` — the dinner polaroids (they already have white polaroid borders + handwritten captions baked in). Used both behind the wordmark and in the gallery. ~1 MB each; not yet compressed.
+- `assets/void/image1.png`, `image 2.png` (note the space → URL-encode as `image%202.png` in `src`), `image3.png`, `image4.png` — the dinner polaroids (they already have white polaroid borders + handwritten captions baked in). Used both behind the wordmark and in the gallery fly-through. ~1 MB each; not yet compressed.
+- `assets/void/image5.png` — a **placeholder** (generated, not a real photo) filling the 5th fly-through slot. Overwrite this file with a real dinner photo (~939×791, polaroid-style) to replace it; no code change needed.
 - `assets/fonts/LinotypeUnivers-BasicRegular.otf` — body typeface (user-supplied); Archivo 700 from Google Fonts for the hero tagline.
 - Root-level PNGs (`junto 21 Website Draft.png`, `reference_scroll_showcase_*.png`) are design references, not site assets.
 

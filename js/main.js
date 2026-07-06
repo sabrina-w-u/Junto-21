@@ -177,47 +177,102 @@ function setWarp(on) {
   diveStage.classList.toggle("is-warping", on);
 }
 
-/* The dinner photos get their own pinned section that locks as you reach
-   it, then releases — same pin pattern as the dive. */
-function initGallery() {
-  // Rotations live in GSAP (not CSS) so the reveal tween can share the same
-  // transform instead of fighting a CSS rotate.
-  gsap.utils.toArray(".polaroid").forEach((el) => {
-    gsap.set(el, { rotation: parseFloat(el.dataset.rot) || 0 });
-  });
-  if (prefersReduced) return;
+/* ————— The fly-through: a forward camera dolly past the dinner photos ————— */
 
-  const gtl = gsap.timeline({
-    scrollTrigger: {
-      trigger: "#gallery",
-      start: "top top",
-      end: "+=150%", // holds the photos in place for a beat
-      scrub: 0.8,
-      pin: true,
-      anticipatePin: 1,
-      // Lower on the page than the dive: it must refresh AFTER the dive so the
-      // dive's pin-spacer is already in place when the gallery measures its
-      // start. Without this the gallery pins mid-dive and its photos reveal
-      // on top of the still-diving logo. Higher priority = refreshes first.
-      refreshPriority: 0,
-    },
-  });
+/* The photos live at different depths in a preserve-3d world. Scroll dollies
+   the whole world toward the camera, so each photo sweeps from far to near and
+   past — and because they're off-centre, perspective slides them off the edges
+   as they swell. We fade each one out just before it reaches the lens (well
+   short of the perspective singularity) so it whooshes past rather than
+   ballooning, then the scene clears into About. */
 
-  // polaroids rise and settle in as you scroll in; the pin then holds them
-  gtl.from(".polaroid", {
-    opacity: 0,
-    y: 100,
-    scale: 0.9,
-    stagger: 0.16,
-    duration: 0.5,
-    ease: "power2.out",
-  }, 0.05);
+const PERSPECTIVE = 1000; // must match .fly-viewport perspective in the CSS
+const FLY_DOLLY = 4700;   // total forward travel of the world, in px of z
+// Opacity ramps, keyed to a photo's current screen-z (worldZ + its own z):
+const FADE_IN_FAR = -3000;  // start emerging from the distance here
+const FADE_IN_NEAR = -1700; // fully visible by here
+const FADE_OUT_NEAR = 200;  // begin dissolving as it looms close
+const FADE_OUT_GONE = 780;  // fully gone before it reaches the lens (< PERSPECTIVE)
+
+function flyOpacity(screenZ) {
+  if (screenZ <= FADE_IN_FAR || screenZ >= FADE_OUT_GONE) return 0;
+  if (screenZ < FADE_IN_NEAR)
+    return (screenZ - FADE_IN_FAR) / (FADE_IN_NEAR - FADE_IN_FAR);
+  if (screenZ <= FADE_OUT_NEAR) return 1;
+  return 1 - (screenZ - FADE_OUT_NEAR) / (FADE_OUT_GONE - FADE_OUT_NEAR);
+}
+
+function initFlythrough() {
+  const world = document.getElementById("flyWorld");
+  const tiles = gsap.utils.toArray(".fly").map((el) => ({
+    el,
+    baseZ: parseFloat(el.dataset.z) || 0,
+    x: parseFloat(el.dataset.x) || 0,
+    y: parseFloat(el.dataset.y) || 0,
+    rot: parseFloat(el.dataset.rot) || 0,
+  }));
+
+  // Lane offsets scale with viewport width so the framing holds on small
+  // screens instead of flinging photos far off-frame.
+  function place() {
+    const k = Math.min(1, window.innerWidth / 1440);
+    tiles.forEach((t) => {
+      gsap.set(t.el, {
+        xPercent: -50,
+        yPercent: -50,
+        x: t.x * k,
+        y: t.y * k,
+        z: t.baseZ,
+        rotation: t.rot,
+      });
+    });
+  }
+  place();
+
+  if (prefersReduced) {
+    // No dolly: flatten the depth and show the photos as a static scatter.
+    tiles.forEach((t) => gsap.set(t.el, { z: 0, opacity: 1 }));
+    return;
+  }
+
+  tiles.forEach((t) => gsap.set(t.el, { opacity: 0 }));
+
+  const cam = { z: 0 };
+  function render() {
+    gsap.set(world, { z: cam.z });
+    for (const t of tiles) {
+      const o = flyOpacity(cam.z + t.baseZ);
+      t.el.style.opacity = o;
+      t.el.style.visibility = o < 0.004 ? "hidden" : "visible";
+    }
+  }
+  render();
+
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: "#gallery",
+        start: "top top",
+        end: "+=300%", // long and deliberate — one photo passes at a time
+        scrub: 1,
+        pin: true,
+        anticipatePin: 1,
+        // Lower on the page than the dive: it must refresh AFTER the dive so the
+        // dive's pin-spacer is already in place when this measures its start.
+        // Without it this section pins mid-dive. Higher priority refreshes first.
+        refreshPriority: 0,
+      },
+    })
+    .to(cam, { z: FLY_DOLLY, ease: "none", onUpdate: render }, 0);
+
+  window.addEventListener("resize", place);
+  ScrollTrigger.addEventListener("refreshInit", place);
 }
 
 function initDive() {
   layout();
   ScrollTrigger.addEventListener("refreshInit", layout);
-  initGallery();
+  initFlythrough();
 
   if (prefersReduced) {
     gsap.set("#voidImages", { opacity: 1 });
